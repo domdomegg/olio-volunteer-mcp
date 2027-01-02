@@ -9,8 +9,8 @@ const inputSchema = strictSchemaWithAliases(
 	{
 		method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']).default('GET').describe('HTTP method (default: GET).'),
 		endpoint: z.string().describe('API path, e.g. "/api/v4/collections/available" or "/api/v1/collections/123".'),
-		params: z.record(z.union([z.string(), z.number()])).optional().describe('Query parameters.'),
-		json_body: z.record(z.unknown()).optional().describe('JSON request body for non-GET methods.'),
+		params: z.record(z.string(), z.union([z.string(), z.number()])).optional().describe('Query parameters.'),
+		json_body: z.record(z.string(), z.unknown()).optional().describe('JSON request body for non-GET methods.'),
 	},
 	{
 		path: 'endpoint',

@@ -24,8 +24,13 @@ function buildHeaders(config: Config, extra?: Record<string, string>): Record<st
 	};
 }
 
+/** Refuses endpoints that would send the request, and the user's credentials, to another host. */
 function buildUrl(config: Config, endpoint: string, params?: Record<string, string | number | undefined | null>): URL {
 	const url = new URL(endpoint, config.baseUrl);
+	if (url.origin !== new URL(config.baseUrl).origin) {
+		throw new Error(`Endpoint must be a path on ${config.baseUrl}, e.g. "/api/v4/collections/available"`);
+	}
+
 	if (params) {
 		for (const [key, value] of Object.entries(params)) {
 			if (value !== undefined && value !== null && value !== '') {

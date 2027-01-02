@@ -1,4 +1,4 @@
-import {z, type ZodRawShape, type ZodTypeAny} from 'zod';
+import {z, type ZodRawShape, type ZodType} from 'zod';
 
 type AliasMap = Record<string, string>;
 
@@ -10,7 +10,7 @@ type AliasMap = Record<string, string>;
 export function strictSchemaWithAliases<T extends ZodRawShape>(
 	shape: T,
 	aliases: AliasMap = {},
-): ZodTypeAny {
+): ZodType<any> {
 	const objectSchema = z.object(shape).strict();
 
 	const effectsSchema = z.preprocess((args: unknown) => {
@@ -31,7 +31,9 @@ export function strictSchemaWithAliases<T extends ZodRawShape>(
 		return result;
 	}, objectSchema);
 
-	(effectsSchema as unknown as {shape: T}).shape = objectSchema.shape;
+	// Expose the inner shape on the def so the MCP SDK's normalizeObjectSchema recognises this as
+	// an object schema. Without this, tools silently advertise an empty JSON schema (no parameters).
+	Object.assign(effectsSchema.def, {shape: objectSchema.shape});
 
 	return effectsSchema;
 }
